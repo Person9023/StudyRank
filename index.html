@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Rank Tracker - Expanded Achievements</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --surface3: #232840;
+    --border: #2a2f45;
+    --border2: #353c58;
+    --text: #e8eaf0;
+    --text2: #8b90a8;
+    --text3: #555d7a;
+    --accent: #4f7ef7;
+    --accent2: #3a63d4;
+    --green: #2dd4a0;
+    --amber: #f0a832;
+    --red: #e8534a;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, .display {
+    font-family: 'Rajdhani', sans-serif;
+    letter-spacing: 0.3px;
+  }
+
+  /* Layout */
+  .app-wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .header-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+  .header-title span { color: var(--accent); }
+
+  /* Tab bar */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+  .tab {
+    flex: 1;
+    padding: 9px 4px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-align: center;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text2); }
+  .tab.active {
+    background: var(--surface3);
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 14px;
+  }
+
+  /* Rank hero */
+  .rank-hero {
+    text-align: center;
+    padding: 28px 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .rank-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 50% 0%, var(--rank-glow, rgba(79,126,247,0.08)) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .rank-badge {
+    display: inline-block;
+    padding: 5px 18px;
+    border-radius: 4px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .mmr-number {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .mmr-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 20px;
+  }
+  .progress-track {
+    background: var(--surface3);
+    border-radius: 4px;
+    height: 6px;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  /* Stats row */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-key {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Rank ladder */
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .rank-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .rank-range { font-size: 12px; color: var(--text3); }
+  .you-tag {
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  /* Subject rows */
+  .subj-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .subj-row:last-child { border-bottom: none; }
+  .subj-name {
+    flex: 1;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .subj-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .score-bar-track { width: 80px; background: var(--surface3); border-radius: 3px; height: 4px; }
+  .score-bar-fill { height: 4px; border-radius: 3px; }
+  .subj-mmr {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 60px;
+    text-align: right;
+    color: var(--text);
+  }
+  .rank-mini {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+  .score-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 0 2px; }
+  .score-chip {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    font-weight: 500;
+  }
+
+  /* Achievements */
+  .achieve-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .achieve-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    opacity: 0.45;
+    filter: grayscale(1);
+    transition: all 0.3s ease;
+  }
+  .achieve-card.unlocked {
+    opacity: 1;
+    filter: grayscale(0);
+    border-color: rgba(45, 212, 160, 0.4);
+    background: rgba(45, 212, 160, 0.05);
+  }
+  .achieve-icon {
+    width: 42px; height: 42px;
+    border-radius: var(--radius-sm);
+    background: var(--surface3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+    transition: all 0.3s ease;
+  }
+  .achieve-card.unlocked .achieve-icon {
+    background: rgba(45, 212, 160, 0.15);
+    box-shadow: 0 0 14px rgba(45, 212, 160, 0.25);
+  }
+  .achieve-info { flex: 1; }
+  .achieve-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px; font-weight: 700;
+    color: var(--text); margin-bottom: 2px;
+  }
+  .achieve-card.unlocked .achieve-title { color: var(--green); }
+  .achieve-desc { font-size: 12px; color: var(--text3); line-height: 1.3; }
+  .achieve-card.unlocked .achieve-desc { color: var(--text2); }
+
+  /* Form elements */
+  .form-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  input[type=text], input[type=number], select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type=text]:focus, input[type=number]:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--text3); }
+  select option { background: var(--surface2); }
+
+  .btn {
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text);
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface3); border-color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+  .btn-danger { color: var(--red); }
+  .btn-danger:hover { background: rgba(232,83,74,0.1); border-color: var(--red); }
+  .btn-sm { padding: 5px 10px; font-size: 13px; }
+
+  /* Revision log */
+  .rev-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rev-item:last-child { border-bottom: none; }
+  .rev-subj { font-weight: 500; color: var(--text); font-size: 14px; }
+  .rev-note { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .rev-date { font-size: 12px; color: var(--text3); white-space: nowrap; }
+  .mmr-pill {
+    background: rgba(45, 212, 160, 0.12);
+    border: 1px solid rgba(45, 212, 160, 0.25);
+    color: var(--green);
+    border-radius: 4px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  /* Streak milestones */
+  .milestone-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .milestone-box {
+    text-align: center;
+    padding: 12px 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    transition: all 0.2s;
+  }
+  .milestone-box.unlocked {
+    border-color: rgba(240, 168, 50, 0.4);
+    background: rgba(240, 168, 50, 0.06);
+  }
+  .milestone-days {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .milestone-label { font-size: 11px; margin: 3px 0 2px; }
+  .milestone-bonus {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Bonus info box */
+  .bonus-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .bonus-info-text { flex: 1; }
+  .bonus-info-title { font-weight: 500; color: var(--text); font-size: 14px; }
+  .bonus-info-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .streak-badge {
+    background: rgba(240,168,50,0.15);
+    border: 1px solid rgba(240,168,50,0.35);
+    color: var(--amber);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Alert */
+  .alert {
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+    font-size: 13px;
+    background: rgba(45,212,160,0.1);
+    border: 1px solid rgba(45,212,160,0.25);
+    color: var(--green);
+  }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 28px; color: var(--text3); font-size: 13px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  @media (max-width: 480px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .milestone-grid { grid-template-columns: repeat(2, 1fr); }
+    .achieve-grid { grid-template-columns: 1fr; }
+    .mmr-number { font-size: 48px; }
+  }
+
+  /* Auth screen */
+  .auth-screen {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .auth-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    width: 100%; max-width: 400px;
+  }
+  .auth-logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px; font-weight: 700;
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .auth-logo span { color: var(--accent); }
+  .auth-tagline {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 28px;
+    letter-spacing: 0.5px;
+  }
+  .auth-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    margin-bottom: 22px;
+  }
+  .auth-tab {
+    flex: 1; padding: 7px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px; font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: center;
+    border: none; background: transparent;
+    color: var(--text3); cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s;
+  }
+  .auth-tab.active {
+    background: var(--surface3);
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+  .auth-field { margin-bottom: 12px; }
+  .auth-field label {
+    display: block;
+    font-size: 11px; font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .auth-field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .auth-field input:focus { border-color: var(--accent); }
+  .auth-btn {
+    width: 100%;
+    padding: 11px;
+    margin-top: 6px;
+    background: var(--accent);
+    border: none; border-radius: var(--radius-sm);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px; font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff; cursor: pointer;
+    transition: background 0.12s;
+  }
+  .auth-btn:hover { background: var(--accent2); }
+  .auth-error {
+    background: rgba(232,83,74,0.1);
+    border: 1px solid rgba(232,83,74,0.3);
+    color: var(--red);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  /* Header user info */
+  .header-user {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .header-username {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px; font-weight: 600;
+    color: var(--accent);
+  }
+  .btn-logout {
+    padding: 5px 12px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .btn-logout:hover { color: var(--red); border-color: var(--red); }
+
+  /* Leaderboard */
+  .lb-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-pos {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px; font-weight: 700;
+    min-width: 28px; text-align: center;
+    color: var(--text3);
+  }
+  .lb-pos.gold   { color: #f5d060; }
+  .lb-pos.silver { color: #b8c4d8; }
+  .lb-pos.bronze { color: #f0c080; }
+  .lb-name {
+    flex: 1;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px; font-weight: 700;
+    color: var(--text);
+  }
+  .lb-name.is-you { color: var(--accent); }
+  .lb-mmr {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--text);
+  }
+  .lb-meta { font-size: 11px; color: var(--text3); margin-top: 1px; }
+</style>
+</head>
+<!-- Auth Screen -->
+<div id="auth-screen" class="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">STUDY<span>RANK</span></div>
+    <div class="auth-tagline">MMR-BASED REVISION TRACKER</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="auth-tab-login" onclick="switchAuthTab('login')">SIGN IN</button>
+      <button class="auth-tab" id="auth-tab-signup" onclick="switchAuthTab('signup')">CREATE ACCOUNT</button>
+    </div>
+    <div id="auth-error" class="auth-error"></div>
+    <div class="auth-field">
+      <label>Username</label>
+      <input type="text" id="auth-username" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="auth-field">
+      <label>Password</label>
+      <input type="password" id="auth-password" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')authSubmit()">
+    </div>
+    <button class="auth-btn" onclick="authSubmit()" id="auth-submit-btn">SIGN IN</button>
+  </div>
+</div>
+
+<body>
+<div class="app-wrap" id="main-app" style="display:none">
+  <div class="header">
+    <div class="header-title">STUDY<span>RANK</span></div>
+    <div class="header-user">
+      <span class="header-username" id="header-username"></span>
+      <button class="btn-logout" onclick="logout()">SIGN OUT</button>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('rank',this)">MY RANK</button>
+    <button class="tab" onclick="switchTab('subjects',this)">SUBJECTS</button>
+    <button class="tab" onclick="switchTab('revision',this)">REVISION LOG</button>
+    <button class="tab" onclick="switchTab('achievements',this)">ACHIEVEMENTS</button>
+    <button class="tab" onclick="switchTab('leaderboard',this)">LEADERBOARD</button>
+    <button class="tab" onclick="switchTab('export',this)">DATA EXPORT</button>
+  </div>
+
+  <div id="flash" style="display:none" class="alert"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+  
+const RANKS = [
+  { name:'Iron',       min:0,    max:399,  bg:'#4a4a52', text:'#c8c8d0', glow:'rgba(180,178,169,0.06)' },
+  { name:'Bronze',     min:400,  max:699,  bg:'#7a4a1e', text:'#f0c080', glow:'rgba(240,168,50,0.08)'  },
+  { name:'Silver',     min:700,  max:999,  bg:'#3a4258', text:'#b8c4d8', glow:'rgba(184,196,216,0.07)' },
+  { name:'Gold',       min:1000, max:1249, bg:'#7a6010', text:'#f5d060', glow:'rgba(245,208,96,0.1)'   },
+  { name:'Platinum',   min:1250, max:1449, bg:'#0e5e4a', text:'#40e8b0', glow:'rgba(45,212,160,0.1)'  },
+  { name:'Diamond',    min:1450, max:1649, bg:'#1a3a88', text:'#80a8f8', glow:'rgba(79,126,247,0.12)' },
+  { name:'Master',     min:1650, max:1849, bg:'#4a1a78', text:'#c890f8', glow:'rgba(168,100,248,0.12)'},
+  { name:'Grandmaster',min:1850, max:1999, bg:'#78180e', text:'#f87860', glow:'rgba(232,83,74,0.12)'  },
+  { name:"Legend",     min:2000, max:3000, bg:"#f3e5ab", text:"#ffffff", glow:"rgba(255,255,255,0.1)" }
+];
+
+function getRank(mmr) { return RANKS.find(r => mmr >= r.min && mmr <= r.max) || RANKS[0]; }
+function scoreColor(s) {
+  if (s < 40) return '#e8534a';
+  if (s < 60) return '#f0a832';
+  if (s < 75) return '#8bc34a';
+  if (s < 90) return '#2dd4a0';
+  return '#4f7ef7';
+}
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function offsetDay(d, n) {
+  const dt = new Date(d); dt.setDate(dt.getDate() + n);
+  return dt.toISOString().slice(0,10);
+}
+function fmtDate(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+let state = { subjects: [], revisions: [], bonusMMR: 0 };
+let currentUser = null;
+
+// ── Auth helpers ──────────────────────────────────────────────────────────────
+function getAccounts() {
+  try { return JSON.parse(localStorage.getItem('sr_accounts') || '{}'); } catch(e) { return {}; }
+}
+function saveAccounts(accounts) {
+  localStorage.setItem('sr_accounts', JSON.stringify(accounts));
+}
+function userDataKey(username) { return 'sr_data_' + username.toLowerCase(); }
+
+function seedDefaultAccount() {
+  const accounts = getAccounts();
+  if (!accounts['duckedout99']) {
+    accounts['duckedout99'] = { display: 'DuckedOUT99', password: 'AdminPass9023' };
+    saveAccounts(accounts);
+  }
+  // Migrate any existing old save data into DuckedOUT99's slot (only if not already set)
+  const key = userDataKey('duckedout99');
+  if (!localStorage.getItem(key)) {
+    const old = localStorage.getItem('studyrank');
+    if (old) { localStorage.setItem(key, old); }
+    else { localStorage.setItem(key, JSON.stringify({ subjects: [], revisions: [], bonusMMR: 0 })); }
+  }
+}
+
+function loadState() {
+  try {
+    const s = localStorage.getItem(userDataKey(currentUser));
+    state = s ? JSON.parse(s) : { subjects: [], revisions: [], bonusMMR: 0 };
+  } catch(e) { state = { subjects: [], revisions: [], bonusMMR: 0 }; }
+}
+function saveState() {
+  try { localStorage.setItem(userDataKey(currentUser), JSON.stringify(state)); } catch(e) {}
+}
+
+let authMode = 'login';
+function switchAuthTab(mode) {
+  authMode = mode;
+  document.getElementById('auth-tab-login').classList.toggle('active', mode === 'login');
+  document.getElementById('auth-tab-signup').classList.toggle('active', mode === 'signup');
+  document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'SIGN IN' : 'CREATE ACCOUNT';
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+
+function authSubmit() {
+  const username = document.getElementById('auth-username').value.trim();
+  const password = document.getElementById('auth-password').value;
+  if (!username || !password) { showAuthError('Please enter a username and password.'); return; }
+  const accounts = getAccounts();
+  const key = username.toLowerCase();
+  if (authMode === 'login') {
+    const acct = accounts[key];
+    if (!acct) { showAuthError('Account not found. Try signing up!'); return; }
+    if (acct.password !== password) { showAuthError('Incorrect password.'); return; }
+    loginSuccess(key, acct.display);
+  } else {
+    if (accounts[key]) { showAuthError('Username already taken. Try signing in!'); return; }
+    if (username.length < 3) { showAuthError('Username must be at least 3 characters.'); return; }
+    if (password.length < 6) { showAuthError('Password must be at least 6 characters.'); return; }
+    accounts[key] = { display: username, password };
+    saveAccounts(accounts);
+    localStorage.setItem(userDataKey(key), JSON.stringify({ subjects: [], revisions: [], bonusMMR: 0 }));
+    loginSuccess(key, username);
+  }
+}
+
+function loginSuccess(key, displayName) {
+  currentUser = key;
+  sessionStorage.setItem('sr_session', key);
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+  document.getElementById('header-username').textContent = displayName;
+  loadState();
+  renderContent();
+}
+
+function logout() {
+  currentUser = null;
+  sessionStorage.removeItem('sr_session');
+  document.getElementById('main-app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('auth-username').value = '';
+  document.getElementById('auth-password').value = '';
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+// ── Leaderboard ───────────────────────────────────────────────────────────────
+function getAllUsersData() {
+  const accounts = getAccounts();
+  return Object.entries(accounts).map(([key, acct]) => {
+    let uState = { subjects: [], revisions: [], bonusMMR: 0 };
+    try {
+      const raw = localStorage.getItem(userDataKey(key));
+      if (raw) uState = JSON.parse(raw);
+    } catch(e) {}
+    const base = uState.subjects.length
+      ? Math.round(uState.subjects.map(s => {
+          if (!s.scores || !s.scores.length) return 0;
+          const avg = s.scores.reduce((a,b) => a+b.score, 0) / s.scores.length;
+          return Math.round(avg / 100 * 1500);
+        }).reduce((a,b) => a+b, 0) / uState.subjects.length)
+      : 0;
+    const mmr = Math.min(2000, base + Math.round(uState.bonusMMR || 0));
+    const rank = getRank(mmr);
+    const sessions = uState.revisions.length;
+    const subjects = uState.subjects.length;
+    return { key, display: acct.display, mmr, rank, sessions, subjects };
+  }).sort((a,b) => b.mmr - a.mmr);
+}
+
+function renderLeaderboard() {
+  const users = getAllUsersData();
+  const posClass = i => i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+  const posLabel = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i+1}`;
+
+  return `
+    <div class="card">
+      <div class="card-title">Global Leaderboard — ${users.length} Player${users.length!==1?'s':''}</div>
+      ${!users.length ? '<div class="empty">No players yet.</div>' : users.map((u, i) => {
+        const isYou = u.key === currentUser;
+        return `<div class="lb-row" style="${isYou ? 'background:rgba(79,126,247,0.05);border-radius:var(--radius-sm);padding:12px 10px;margin:0 -10px;' : ''}">
+          <div class="lb-pos ${posClass(i)}">${posLabel(i)}</div>
+          <div style="flex:1">
+            <div class="lb-name ${isYou ? 'is-you' : ''}">${u.display}${isYou ? ' <span style="font-size:11px;opacity:.7">(you)</span>' : ''}</div>
+            <div class="lb-meta">${u.sessions} session${u.sessions!==1?'s':''} · ${u.subjects} subject${u.subjects!==1?'s':''}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="lb-mmr">${u.mmr.toLocaleString()}</div>
+            <div class="rank-mini" style="background:${u.rank.bg};color:${u.rank.text};display:inline-block;margin-top:3px">${u.rank.name.toUpperCase()}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">How Rankings Work</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7">
+        Your MMR is calculated from your average test scores across all subjects, plus bonus MMR earned through revision sessions. Longer sessions and streak bonuses give you an edge — consistent daily revision is the fastest way to climb.
+      </div>
+    </div>
+  `;
+}
+
+function subjectMMR(sub) {
+  if (!sub.scores || !sub.scores.length) return 0;
+  const avg = sub.scores.reduce((a,b) => a + b.score, 0) / sub.scores.length;
+  return Math.round(avg / 100 * 1500);
+}
+function baseMMR() {
+  if (!state.subjects.length) return 0;
+  return Math.round(state.subjects.map(subjectMMR).reduce((a,b) => a+b, 0) / state.subjects.length);
+}
+function totalMMR() { return Math.min(2000, baseMMR() + Math.round(state.bonusMMR || 0)); }
+
+function calcStreak() {
+  if (!state.revisions.length) return 0;
+  const days = new Set(state.revisions.map(r => r.date));
+  const today = todayStr(), yesterday = offsetDay(today, -1);
+  if (!days.has(today) && !days.has(yesterday)) return 0;
+  let streak = 0, cur = days.has(today) ? today : yesterday;
+  while (days.has(cur)) { streak++; cur = offsetDay(cur, -1); }
+  return streak;
+}
+function sessionBonus(streak) {
+  const mul = 1 + Math.min(streak * 0.15, 1.5);
+  return Math.round(25 * mul);
+}
+function durationMultiplier(mins) {
+  // Linear scale: 60 min = ×1.0 (base), capped at 240 min = ×2.0, min at 5 min ≈ ×0.08
+  // Uses sqrt curve so short sessions still feel rewarding
+  return Math.max(0.08, Math.min(2.0, Math.sqrt(mins / 60)));
+}
+function calcMMRForSession(streak, mins) {
+  return Math.round(sessionBonus(streak) * durationMultiplier(mins));
+}
+function fmtDuration(mins) {
+  if (mins < 60) return `${mins}m`;
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+
+// Expanded Achievements Logic (24 Achievements)
+const ACHIEVEMENTS = [
+  // Fundamentals
+  { id: 'first_subject', title: 'Bookworm', desc: 'Add your first subject.', icon: '📚', check: () => state.subjects.length > 0 },
+  { id: 'polymath', title: 'Polymath', desc: 'Track 5 different subjects.', icon: '🧠', check: () => state.subjects.length >= 5 },
+  { id: 'first_session', title: 'First Steps', desc: 'Log your first revision session.', icon: '📝', check: () => state.revisions.length > 0 },
+  // Hours
+  { id: 'half_century_hours', title: 'Half Century', desc: 'Log 50 total hours of revision.', icon: '5️⃣0️⃣',
+  check: () => state.revisions.reduce((acc, r) => acc + (r.duration || 60), 0) >= 3000 },
+  { id: 'century_hours', title: 'Century', desc: 'Log 100 total hours of revision.', icon: '💯',
+  check: () => state.revisions.reduce((acc, r) => acc + (r.duration || 60), 0) >= 6000 },
+  // Streaks
+  { id: 'streak_3', title: 'Warming Up', desc: 'Reach a 3-day revision streak.', icon: '🔥', check: () => calcStreak() >= 3 },
+  { id: 'streak_7', title: 'Unstoppable', desc: 'Reach a 7-day revision streak.', icon: '☄️', check: () => calcStreak() >= 7 },
+  { id: 'streak_14', title: 'Habit Builder', desc: 'Reach a 14-day revision streak.', icon: '📅', check: () => calcStreak() >= 14 },
+  { id: 'streak_30', title: 'Monthly Master', desc: 'Reach a 30-day revision streak.', icon: '🗓️', check: () => calcStreak() >= 30 },
+  { id: 'streak_50', title: 'Half-Century', desc: 'Reach a 50-day revision streak.', icon: '⏳', check: () => calcStreak() >= 50 },
+  { id: 'streak_100', title: 'Centurion', desc: 'Reach a 100-day revision streak.', icon: '💯', check: () => calcStreak() >= 100 },
+
+  // Scores
+  { id: 'score_90', title: 'High Achiever', desc: 'Log a test score of 90% or higher.', icon: '🎯', check: () => state.subjects.some(s => s.scores.some(sc => sc.score >= 90)) },
+  { id: 'score_100', title: 'Perfectionist', desc: 'Log a flawless 100% test score.', icon: '✨', check: () => state.subjects.some(s => s.scores.some(sc => sc.score === 100)) },
+  { id: 'mastery', title: 'Subject Mastery', desc: 'Average 80%+ in a subject (min. 3 scores).', icon: '👑', check: () => state.subjects.some(s => s.scores.length >= 3 && (s.scores.reduce((a,b)=>a+b.score,0)/s.scores.length) >= 80) },
+  { id: 'avrnavr', title: 'On Average, I am not Average', desc: 'Average 90%+ in a subject (min. 3 scores).', icon: '🎓', check: () => state.subjects.some(s => s.scores.length >= 3 && (s.scores.reduce((a,b)=>a+b.score,0)/s.scores.length) >= 90) },
+  
+  
+  // Ranks (MMR Milestones)
+  { id: 'rank_bronze', title: 'And so it begins', desc: 'Reach Bronze Rank (400 MMR).', icon: '🥉', check: () => totalMMR() >= 400 },
+  { id: 'rank_silver', title: 'Silver Tier', desc: 'Reach Silver Rank (700 MMR).', icon: '🥈', check: () => totalMMR() >= 700 },
+  { id: 'rank_gold', title: 'Gold Tier', desc: 'Reach Gold Rank (1000 MMR).', icon: '🥇', check: () => totalMMR() >= 1000 },
+  { id: 'rank_plat', title: 'Platinum Tier', desc: 'Reach Platinum Rank (1250 MMR).', icon: '💠', check: () => totalMMR() >= 1250 },
+  { id: 'rank_diamond', title: 'Diamond Tier', desc: 'Reach Diamond Rank (1450 MMR).', icon: '💎', check: () => totalMMR() >= 1450 },
+  { id: 'rank_master', title: 'Master Tier', desc: 'Reach Master Rank (1650 MMR).', icon: '🔮', check: () => totalMMR() >= 1650 },
+  { id: 'rank_grandmaster', title: 'Grandmaster', desc: 'Reach Grandmaster Rank (1850 MMR).', icon: '🏆', check: () => totalMMR() >= 1850 },
+  { id: 'rank_legend', title: 'Legend', desc: 'Reach Legend Rank (2000 MMR).', icon: '⚡️', check: () => totalMMR() >= 2000 },
+  { id: "maxedout", title: "Maxed Out", desc: "Reach the max MMR (3000 MMR).", icon: "🔋", check: () => totalMMR() >= 3000 },
+
+  // Session Milestones (Grind)
+  { id: 'grind_10', title: 'The Grind', desc: 'Log 10 total revision sessions.', icon: '⚙️', check: () => state.revisions.length >= 10 },
+  { id: 'grind_20', title: 'Commitment', desc: 'Log 20 total revision sessions.', icon: '💪', check: () => state.revisions.length >= 20 },
+  { id: 'grind_50', title: 'Dedication', desc: 'Log 50 total revision sessions.', icon: '🛠️', check: () => state.revisions.length >= 50 },
+  { id: 'grind_67', title: 'Dead Meme', desc: 'Log 67 total revision sessions.', icon: '😑️', check: () => state.revisions.length >= 50 },
+  { id: 'grind_100', title: 'Scholarly Pursuits', desc: 'Log 100 total revision sessions.', icon: '📖', check: () => state.revisions.length >= 100 },
+  { id: 'grind_175', title: 'The Big 175', desc: 'Log 175 total revision sessions.', icon: '🏋️️', check: () => state.revisions.length  >= 175 },
+  { id: 'grind_250', title: 'Academic Athlete', desc: 'Log 250 total revision sessions.', icon: '🏃', check: () => state.revisions.length >= 250 },
+  { id: 'grind_500', title: 'Relentless', desc: 'Log 500 total revision sessions.', icon: '🌋', check: () => state.revisions.length >= 500 },
+  { id: 'grind_1000', title: 'Mythic Scholar', desc: 'Log 1000 total revision sessions.', icon: '🌌', check: () => state.revisions.length >= 1000 },
+  { id: 'grind_1500', title: 'Thats quite a lot', desc: 'Log 1500 total revision sessions.', icon: '👍', check: () => state.revisions.length >= 1500 },
+  { id: 'grind_2000', title: 'How many!!!', desc: 'Log 2000 total revision sessions.', icon: '🤯', check: () => state.revisions.length >= 2000 },
+  { id: 'grind_3000', title: 'Respect the Grind', desc: 'Log 3000 total revision sessions.', icon: '🫡', check: () => state.revisions.length >= 3000 }
+];
+
+let currentTab = 'rank';
+let flashTimer = null;
+
+function showFlash(msg) {
+  const el = document.getElementById('flash');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderContent();
+}
+
+function renderContent() {
+  const el = document.getElementById('content');
+  if (currentTab === 'rank') el.innerHTML = renderRank();
+  else if (currentTab === 'subjects') el.innerHTML = renderSubjects();
+  else if (currentTab === 'achievements') el.innerHTML = renderAchievements();
+  else if (currentTab === 'leaderboard') el.innerHTML = renderLeaderboard();
+  else if (currentTab === "export") el.innerHTML = renderExport();
+  else el.innerHTML = renderRevision();
+}
+function renderExport() {
+  const rawData = localStorage.getItem('sr_data_' + currentUser);
+  const exportSection = `
+    <div class="card" style="border: 2px dashed var(--accent);">
+      <div class="card-title">iPad Data Export</div>
+      <textarea id="export-box" style="width:100%; height:100px; margin-bottom:10px;">${rawData}</textarea>
+      <button class="btn btn-primary" onclick="navigator.clipboard.writeText(document.getElementById('export-box').value); alert('Copied!')">COPY DATA STRING</button>
+    </div>
+  `;
+  return `
+    ${exportSection}
+  `;
+}
+function renderRank() {
+  const mmr = totalMMR(), base = baseMMR();
+  const rank = getRank(mmr);
+  const idx = RANKS.indexOf(rank);
+  const next = RANKS[idx + 1];
+  const pct = next ? Math.round((mmr - rank.min) / (next.min - rank.min) * 100) : 100;
+  const streak = calcStreak();
+  return `
+    <div class="card rank-hero" style="--rank-glow:${rank.glow}">
+      <div class="rank-badge" style="background:${rank.bg};color:${rank.text};">${rank.name.toUpperCase()}</div>
+      <div class="mmr-number">${mmr.toLocaleString()}</div>
+      <div class="mmr-sub">${next ? `${(next.min - mmr).toLocaleString()} MMR to ${next.name}` : 'Maximum Rank Achieved!'}</div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${pct}%;background:${rank.text};"></div>
+      </div>
+      <div class="progress-labels"><span>${rank.name}</span>${next ? `<span>${next.name}</span>` : ''}</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" style="color:${streak > 0 ? '#f0a832' : ''}">${streak}</div>
+        <div class="stat-key">Day streak</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">${state.revisions.length}</div>
+        <div class="stat-key">Sessions</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">${state.subjects.length}</div>
+        <div class="stat-key">Subjects</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:#4f7ef7">+${Math.round(state.bonusMMR || 0)}</div>
+        <div class="stat-key">Bonus MMR</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Rank Ladder</div>
+      ${RANKS.slice().reverse().map(r => {
+        const active = r.name === rank.name;
+        return `<div class="rank-row" style="opacity:${active ? 1 : 0.45}">
+          <div class="rank-dot" style="background:${r.text}"></div>
+          <div class="rank-name" style="color:${active ? r.text : 'var(--text2)'}">${r.name}</div>
+          <div class="rank-range">${r.min}–${r.max} MMR</div>
+          ${active ? `<div class="you-tag">YOU</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+
+    ${!state.subjects.length ? `<div class="card"><div class="empty">Add subjects in the Subjects tab to build your MMR!</div></div>` : `
+    <div class="card">
+      <div class="card-title">Subject Breakdown</div>
+      ${state.subjects.map(s => {
+        const mmr = subjectMMR(s);
+        const avg = s.scores.length ? Math.round(s.scores.reduce((a,b)=>a+b.score,0)/s.scores.length) : 0;
+        const r = getRank(Math.min(mmr, 1849));
+        return `<div class="subj-row">
+          <div style="flex:1">
+            <div class="subj-name">${s.name}</div>
+            <div class="subj-meta">${s.scores.length} score${s.scores.length!==1?'s':''} · avg ${avg}%</div>
+          </div>
+          <div class="score-bar-track"><div class="score-bar-fill" style="width:${avg}%;background:${scoreColor(avg)}"></div></div>
+          <div class="subj-mmr">${mmr}</div>
+          <div class="rank-mini" style="background:${r.bg};color:${r.text}">${r.name.toUpperCase()}</div>
+        </div>`;
+      }).join('')}
+    </div>`}
+  `;
+}
+
+function renderSubjects() {
+  return `
+    <div class="card">
+      <div class="card-title">Add Subject</div>
+      <div class="form-row">
+        <input type="text" id="new-subj" placeholder="e.g. Maths, Biology, History…" style="flex:1;min-width:160px">
+        <button class="btn btn-primary" onclick="addSubject()">ADD SUBJECT</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Log Test Score</div>
+      <div class="form-row">
+        <select id="score-subj" style="flex:1;min-width:140px">
+          ${!state.subjects.length ? '<option value="">No subjects yet</option>' : state.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}
+        </select>
+        <input type="number" id="score-val" placeholder="Score %" min="0" max="100" style="width:100px">
+        <button class="btn btn-primary" onclick="logScore()">LOG SCORE</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your Subjects</div>
+      ${!state.subjects.length ? '<div class="empty">No subjects yet. Add one above to start tracking!</div>' : ''}
+      ${state.subjects.map(s => {
+        const mmr = subjectMMR(s);
+        const avg = s.scores.length ? Math.round(s.scores.reduce((a,b)=>a+b.score,0)/s.scores.length) : 0;
+        const r = getRank(Math.min(mmr, 1849));
+        return `<div style="border-bottom:0.5px solid var(--border);padding-bottom:8px;margin-bottom:8px;">
+          <div class="subj-row" style="flex-wrap:wrap;border-bottom:none">
+            <div style="flex:1;min-width:140px">
+              <div class="subj-name">${s.name}</div>
+              <div class="subj-meta">${s.scores.length} score${s.scores.length!==1?'s':''} · avg ${avg}%</div>
+            </div>
+            <div class="score-bar-track" style="align-self:center"><div class="score-bar-fill" style="width:${avg}%;background:${scoreColor(avg)}"></div></div>
+            <div class="subj-mmr">${mmr} MMR</div>
+            <div class="rank-mini" style="background:${r.bg};color:${r.text}">${r.name.toUpperCase()}</div>
+            <button class="btn btn-sm btn-danger" onclick="deleteSubject('${s.id}')">REMOVE</button>
+          </div>
+          ${s.scores.length ? `<div class="score-chips">
+            ${s.scores.slice(-10).map(sc=>`<span class="score-chip" style="background:${scoreColor(sc.score)}18;color:${scoreColor(sc.score)};border-color:${scoreColor(sc.score)}33">${sc.score}% <span style="opacity:.6;font-size:10px">${fmtDate(sc.date)}</span></span>`).join('')}
+          </div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderRevision() {
+  const streak = calcStreak();
+  const bonus = sessionBonus(streak);
+  const defaultMins = 60;
+  const defaultMMR = calcMMRForSession(streak, defaultMins);
+  const todayCount = state.revisions.filter(r => r.date === todayStr()).length;
+  const MILESTONES = [
+    { days:3, label:'Hot',          mul:'×1.45' },
+    { days:5, label:'On Fire',      mul:'×1.75' },
+    { days:7, label:'Unstoppable',  mul:'×2.05' },
+    { days:14,label:'Legend',       mul:'×3.10' }
+  ];
+
+  return `
+    <div class="card">
+      <div class="card-title">Log Revision Session</div>
+      <div class="bonus-info">
+        <div class="bonus-info-text">
+          <div class="bonus-info-title">Current streak: ${streak} day${streak !== 1 ? 's' : ''}${todayCount ? ` · ${todayCount} session${todayCount!==1?'s':''} today` : ''}</div>
+          <div class="bonus-info-sub">Base: <strong style="color:var(--green)">+${bonus} MMR</strong> per hour${streak >= 3 ? ' · streak multiplier active!' : ' — build a streak for bonus MMR!'}</div>
+        </div>
+        ${streak >= 3 ? `<div class="streak-badge">${streak}d STREAK</div>` : ''}
+      </div>
+      <div class="form-row" style="margin-bottom:8px">
+        <select id="rev-subj" style="flex:1;min-width:140px">
+          <option value="">General revision</option>
+          ${state.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}
+        </select>
+        <input type="text" id="rev-notes" placeholder="Notes (optional)" style="flex:2;min-width:140px">
+      </div>
+      <div class="form-row" style="align-items:center;gap:8px">
+        <label style="font-size:13px;color:var(--text2);white-space:nowrap;">Session length:</label>
+        <input type="number" id="rev-mins" value="${defaultMins}" min="5" max="300" step="5" style="width:80px" oninput="updateRevBtn()">
+        <span style="font-size:13px;color:var(--text3);">min</span>
+        <div id="dur-tag" style="font-size:12px;color:var(--text3);margin-left:4px;">(×${durationMultiplier(defaultMins).toFixed(2)})</div>
+        <button id="rev-btn" class="btn btn-primary" style="margin-left:auto" onclick="logRevision()">LOG +${defaultMMR} MMR</button>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-top:6px;">
+        Quick: 
+        <span style="cursor:pointer;color:var(--text2);margin-right:6px" onclick="setDur(15)">15m</span>
+        <span style="cursor:pointer;color:var(--text2);margin-right:6px" onclick="setDur(30)">30m</span>
+        <span style="cursor:pointer;color:var(--accent);font-weight:600;margin-right:6px" onclick="setDur(60)">1h ★</span>
+        <span style="cursor:pointer;color:var(--text2);margin-right:6px" onclick="setDur(90)">1h 30m</span>
+        <span style="cursor:pointer;color:var(--text2);margin-right:6px" onclick="setDur(120)">2h</span>
+        <span style="cursor:pointer;color:var(--text2)" onclick="setDur(180)">3h</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Session Duration Scaling</div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:4px">
+        ${[15,30,60,90,120,180].map(m => {
+          const mul = durationMultiplier(m);
+          const mmr = calcMMRForSession(streak, m);
+          return `<div style="text-align:center;padding:8px 4px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface2)">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:${m===60?'var(--accent)':'var(--text)'};">${fmtDuration(m)}</div>
+            <div style="font-size:10px;color:var(--text3);margin:2px 0">×${mul.toFixed(2)}</div>
+            <div style="font-size:11px;font-weight:600;color:var(--green)">+${mmr}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px;">MMR scales on a square-root curve — longer sessions are rewarded but diminishing returns kick in after 2h.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Streak Milestones</div>
+      <div class="milestone-grid">
+        ${MILESTONES.map(m => {
+          const unlocked = streak >= m.days;
+          return `<div class="milestone-box${unlocked ? ' unlocked' : ''}">
+            <div class="milestone-days" style="color:${unlocked ? '#f0a832' : 'var(--text3)'}">${m.days}d</div>
+            <div class="milestone-label" style="color:${unlocked ? 'var(--text2)' : 'var(--text3)'}">${m.label}</div>
+            <div class="milestone-bonus" style="color:${unlocked ? '#f0a832' : 'var(--text3)'}">${m.mul}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Session History</div>
+      ${!state.revisions.length ? '<div class="empty">No sessions logged yet. Hit the books!</div>' : ''}
+      ${state.revisions.slice().reverse().slice(0, 30).map(r => {
+        const sub = r.subjectId ? state.subjects.find(s => s.id === r.subjectId) : null;
+        return `<div class="rev-item">
+          <div style="flex:1">
+            <div class="rev-subj">${sub ? sub.name : 'General revision'}</div>
+            ${r.notes ? `<div class="rev-note">${r.notes}</div>` : ''}
+          </div>
+          ${r.duration ? `<div style="font-size:12px;color:var(--text3);white-space:nowrap">${fmtDuration(r.duration)}</div>` : ''}
+          <div class="mmr-pill">+${r.mmrGained || 25} MMR</div>
+          <div class="rev-date">${fmtDate(r.date)}</div>
+          <button class="btn btn-sm btn-danger" style="padding:4px 8px" onclick="deleteRevision('${r.id}')">✕</button>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderAchievements() {
+  const unlockedCount = ACHIEVEMENTS.filter(a => a.check()).length;
+  const total = ACHIEVEMENTS.length;
+  const pct = Math.round((unlockedCount / total) * 100);
+
+  return `
+    <div class="card">
+      <div class="card-title">Unlock Progress</div>
+      <div style="margin-bottom: 24px;">
+        <div class="progress-track" style="height: 8px; margin-bottom: 6px;">
+          <div class="progress-fill" style="width:${pct}%; background:var(--green);"></div>
+        </div>
+        <div class="progress-labels">
+          <span style="font-weight: 500; color: var(--text2)">${unlockedCount} / ${total} Unlocked</span>
+          <span style="color:var(--green); font-weight: 700;">${pct}%</span>
+        </div>
+      </div>
+      
+      <div class="achieve-grid">
+        ${ACHIEVEMENTS.map(a => {
+          const unlocked = a.check();
+          return `
+            <div class="achieve-card ${unlocked ? 'unlocked' : ''}">
+              <div class="achieve-icon">${a.icon}</div>
+              <div class="achieve-info">
+                <div class="achieve-title">${a.title}</div>
+                <div class="achieve-desc">${a.desc}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function addSubject() {
+  const el = document.getElementById('new-subj');
+  const name = el.value.trim();
+  if (!name) return;
+  state.subjects.push({ id: uid(), name, scores: [] });
+  el.value = '';
+  saveState(); showFlash(`"${name}" added!`); renderContent();
+}
+
+function logScore() {
+  const id = document.getElementById('score-subj').value;
+  const val = parseInt(document.getElementById('score-val').value);
+  if (!id || isNaN(val) || val < 0 || val > 100) { showFlash('Please select a subject and enter a score 0–100.'); return; }
+  const sub = state.subjects.find(s => s.id === id);
+  if (!sub) return;
+  sub.scores.push({ date: todayStr(), score: val });
+  document.getElementById('score-val').value = '';
+  saveState(); showFlash(`Logged ${val}% for ${sub.name}!`); renderContent();
+}
+
+function logRevision() {
+  const subjectId = document.getElementById('rev-subj').value || null;
+  const notes = document.getElementById('rev-notes').value.trim();
+  const mins = Math.max(5, Math.min(300, parseInt(document.getElementById('rev-mins').value) || 60));
+  const streak = calcStreak();
+  const gained = calcMMRForSession(streak, mins);
+  state.revisions.push({ id: uid(), date: todayStr(), subjectId, notes, duration: mins, mmrGained: gained });
+  state.bonusMMR = (state.bonusMMR || 0) + gained;
+  document.getElementById('rev-notes').value = '';
+  saveState();
+  showFlash(`Session logged! ${fmtDuration(mins)} · +${gained} MMR earned${streak >= 3 ? ` (${streak}-day streak bonus!)` : ''}`);
+  renderContent();
+}
+
+function deleteSubject(id) {
+  state.subjects = state.subjects.filter(s => s.id !== id);
+  saveState(); showFlash('Subject removed.'); renderContent();
+}
+
+function deleteRevision(id) {
+  const r = state.revisions.find(r => r.id === id);
+  if (r) state.bonusMMR = Math.max(0, (state.bonusMMR || 0) - (r.mmrGained || 25));
+  state.revisions = state.revisions.filter(r => r.id !== id);
+  saveState(); showFlash('Session removed.'); renderContent();
+}
+
+function updateRevBtn() {
+  const minsEl = document.getElementById('rev-mins');
+  const btn = document.getElementById('rev-btn');
+  const tag = document.getElementById('dur-tag');
+  if (!minsEl || !btn) return;
+  const mins = Math.max(5, Math.min(300, parseInt(minsEl.value) || 60));
+  const streak = calcStreak();
+  const mmr = calcMMRForSession(streak, mins);
+  const mul = durationMultiplier(mins);
+  btn.textContent = `LOG +${mmr} MMR`;
+  if (tag) tag.textContent = `(×${mul.toFixed(2)})`;
+}
+
+function setDur(mins) {
+  const el = document.getElementById('rev-mins');
+  if (el) { el.value = mins; updateRevBtn(); }
+}
+
+// ── Boot ─────────────────────────────────────────────────────────────────────
+seedDefaultAccount();
+const resumeSession = sessionStorage.getItem('sr_session');
+if (resumeSession) {
+  const accounts = getAccounts();
+  const acct = accounts[resumeSession];
+  if (acct) { loginSuccess(resumeSession, acct.display); }
+}
+
+</script>
+</body>
+</html>
